@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  wallets      Wallet[]
+  apiKeys      ApiKey[]
+}
+
+model ApiKey {
+  id        String    @id @default(uuid())
+  keyHash   String    @unique
+  ownerId   String
+  scopes    Json
+  isRevoked Boolean   @default(false)
+  lastUsed  DateTime?
+  createdAt DateTime  @default(now())
+  owner     User      @relation(fields: [ownerId], references: [id])
+}
+
+model Wallet {
+  id        String        @id @default(uuid())
+  ownerId   String
+  currency  String
+  status    WalletStatus  @default(ACTIVE)
+  createdAt DateTime      @default(now())
+  owner     User          @relation(fields: [ownerId], references: [id])
+  ledger    LedgerEntry[]
+}
+
+model LedgerEntry {
+  id        String          @id @default(uuid())
+  walletId  String
+  amount    Int
+  direction LedgerDirection
+  reference String          @unique
+  metadata  Json?
+  createdAt DateTime        @default(now())
+  wallet    Wallet          @relation(fields: [walletId], references: [id])
+}
+
+model Transaction {
+  id          String            @id @default(uuid())
+  type        TransactionType
+  status      TransactionStatus
+  initiatedBy String
+  createdAt   DateTime          @default(now())
+}
+
+enum Role {
+  ADMIN
+  MERCHANT
+}
+
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+}
+
+enum TransactionType {
+  PAYMENT
+  TRANSFER
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REVERSED
+}

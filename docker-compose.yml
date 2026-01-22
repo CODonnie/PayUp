@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: payup
+      POSTGRES_PASSWORD: payup
+      POSTGRES_DB: payup_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    image: payup-api
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://payup:payup@db:5432/payup_db
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    command: npm run dev
+
+volumes:
+  db_data:

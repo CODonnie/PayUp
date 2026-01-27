@@ -2,19 +2,21 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Install dependencies first (cache-friendly)
+# Install deps
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copy app source
-COPY . .
+# Copy prisma schema only
+COPY prisma ./prisma
 
-# Set DATABASE_URL build arg
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
+# Set dummy DATABASE_URL for generation
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
 
-# Generate Prisma client (inside Linux)
+# Generate Prisma Client
 RUN npx prisma generate
+
+# Copy the rest of the app
+COPY . .
 
 EXPOSE 3000
 

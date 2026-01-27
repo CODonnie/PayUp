@@ -1,7 +1,8 @@
 import express from "express";
+import router from "./modules/auth/auth.routes";
+import { errorHandler } from "./middleware/error.middleware";
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
@@ -9,6 +10,8 @@ app.get("/", (_req, res) => {
   res.json({ message: "PayUp API running 🚀" });
 });
 
-app.listen(PORT, () => {
-  console.log(`API listening on port ${PORT}`);
-});
+app.use("/auth", router);
+
+app.use(errorHandler);
+
+export default app;
